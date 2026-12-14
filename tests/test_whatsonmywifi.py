@@ -5,7 +5,7 @@ import struct
 from rich.console import Console
 
 from whatsonmywifi import classify, cli, net
-from whatsonmywifi.classify import CAMERA, PHONE, PRINTER, ROUTER, SMART, SPEAKER, TV, UNKNOWN
+from whatsonmywifi.classify import CAMERA, COMPUTER, PHONE, PRINTER, ROUTER, SMART, SPEAKER, TV, UNKNOWN
 from whatsonmywifi.net import Device
 
 
@@ -119,6 +119,13 @@ def test_kinds():
     assert k["192.168.1.1"] == ROUTER and k["192.168.1.20"] == PHONE and k["192.168.1.40"] == TV
     assert k["192.168.1.41"] == SPEAKER and k["192.168.1.50"] == CAMERA and k["192.168.1.61"] == SMART
     assert k["192.168.1.60"] == SMART and k["192.168.1.70"] == PRINTER and k["192.168.1.90"] == UNKNOWN
+
+
+def test_airplay_receivers():
+    airplay = {"_airplay._tcp", "_raop._tcp"}
+    mac = Device("x", "f0:18:98:00:00:02", "Apple", "", ["Jordan’s MacBook Pro"], airplay | {"_companion-link._tcp"})
+    speaker = Device("x", "", "", "", ["Bookshelf"], airplay)  # a plain AirPlay speaker
+    assert classify.kind(mac) == COMPUTER and classify.kind(speaker) == SPEAKER
 
 
 def test_person_names():

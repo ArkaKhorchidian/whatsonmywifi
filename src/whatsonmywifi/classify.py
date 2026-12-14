@@ -23,8 +23,10 @@ RULES = [
     (r"\b(playstation|ps[45]|xbox|nintendo|switch)\b|sony interactive", CONSOLE),
     (r"_googlecast|_amzn-wplay|_androidtvremote|_nvstream|mediarenderer|\b(roku|chromecast|fire ?tv|apple ?tv|"
      r"appletv|smart ?tv|bravia|vizio|tcl|hisense|webos|tizen|shield|tv)\b", TV),
-    (r"_sonos|_spotify-connect|_raop\._tcp(?!.*_companion)|\b(sonos|homepod|echo|alexa|bose|google home|nest (mini|"
-     r"audio|hub)|speaker|denon|yamaha)\b", SPEAKER),
+    # AirPlay audio (_raop) alone is a speaker; Macs, iPhones and Apple TVs also announce _companion-link. blob()
+    # sorts services, so _companion-link comes before _raop and has to be ruled out from the start of the text.
+    (r"_sonos|_spotify-connect|^(?!.*_companion-link).*_raop\._tcp|\b(sonos|homepod|echo|alexa|bose|google home|"
+     r"nest (mini|audio|hub)|speaker|denon|yamaha)\b", SPEAKER),
     (r"_hap\._tcp|_homekit|_matter|_hue|_mqtt|_esphomelib|\b(philips hue|signify|tuya|espressif|shelly|tp-?link "
      r"kasa|kasa|wemo|belkin|ecobee|nest|smartthings|ikea|meross|lifx|govee|tado|switchbot|bridge|plug|bulb|"
      r"thermostat)\b", SMART),

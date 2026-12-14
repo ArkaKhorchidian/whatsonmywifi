@@ -212,6 +212,8 @@ def parse_dns(data: bytes) -> list[tuple[str, int, object]]:
             rtype, _, _, rdlen = struct.unpack(">HHIH", data[i:i + 10])
             i += 10
             rd = data[i:i + rdlen]
+            if len(rd) < rdlen:  # cut short (a datagram bigger than our buffer): keep the records before it
+                break
             if rtype == 12:  # PTR
                 value: object = read_name(data, i)[0]
             elif rtype == 33:  # SRV

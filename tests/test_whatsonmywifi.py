@@ -63,6 +63,16 @@ def test_dns_query_and_parse():
     assert net.parse_dns(b"\x00\x01garbage") == []
 
 
+def test_parse_dns_truncated_packet():
+    # a response cut off in the middle of the last record's data (here, two bytes into an A record)
+    data = cast_response()[:-2]
+    recs = net.parse_dns(data)
+    assert ("_googlecast._tcp.local", 12, "Living Room TV._googlecast._tcp.local") in recs
+    assert not any(t == 1 for _, t, _ in recs)
+    for cut in range(len(data)):  # nowhere in the packet may a cut raise
+        net.parse_dns(data[:cut])
+
+
 def test_instance_label():
     assert net.instance_label("A1B2C3D4E5F6@Kitchen._raop._tcp.local", "_raop._tcp.local") == "Kitchen"
 

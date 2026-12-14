@@ -126,6 +126,10 @@ def test_person_names():
     assert p(hostname="Jordans-MacBook-Pro.lan") == "Jordan"
     assert p(names=["Amy's iPad"]) == "Amy" and p(names=["Sam’s Room"]) == "Sam"
     assert p(names=["Living Room TV"]) == "" and p(hostname="android-3f2a91") == "" and p(names=["Kitchen"]) == ""
+    # rooms and household words aren't people, including ones that end in "s" ("Kids" isn't "Kid's")
+    for room in ("Kids Room", "Kids-iPad", "Upstairs TV", "Downstairs TV", "Bedroom TV", "Parents Room", "Guest's Room"):
+        assert p(names=[room]) == "", room
+    assert p(hostname="Amys-iPad.lan") == "Amy"
 
 
 def test_findings():

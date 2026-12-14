@@ -44,7 +44,9 @@ DEVICE_WORDS = (r"iPhone|iPad|MacBook(?: (?:Pro|Air))?|iMac|Mac(?: mini| Studio)
 # "Jordan's iPhone", "Jordans-MacBook-Pro" (macOS turns "Jordan's" into "Jordans" in host names), "Jordan’s Room"
 PERSON = re.compile(rf"^([A-Za-z]{{2,15}}?)(?:['’]s|s)? (?:{DEVICE_WORDS})\b|^([A-Za-z]{{2,15}})['’]s ", re.I)
 NOT_NAMES = {"my", "the", "home", "office", "living", "guest", "kids", "new", "old", "work", "family", "bed", "main",
-             "dining", "master", "android", "galaxy", "apple", "google", "smart", "basement", "kitchen", "garage"}
+             "dining", "master", "android", "galaxy", "apple", "google", "smart", "basement", "kitchen", "garage",
+             "bedroom", "upstairs", "downstairs", "parents", "spare", "playroom", "nursery", "attic", "lounge",
+             "front", "back", "media", "game", "games", "shared", "hallway", "hall", "laundry", "study", "den"}
 
 
 @dataclass
@@ -100,7 +102,8 @@ def person(d: Device) -> str:
         m = PERSON.search(re.sub(r"[-_]+", " ", n or ""))
         if m:
             name = m.group(1) or m.group(2)
-            if name.lower() not in NOT_NAMES:
+            word = re.sub(r"['’]s$", "", m.group(0).split()[0])  # as written: "Kids" in "Kids Room", not "Kid"
+            if name.lower() not in NOT_NAMES and word.lower() not in NOT_NAMES:
                 return name.capitalize()
     return ""
 
